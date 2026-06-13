@@ -1,0 +1,16 @@
+{
+  "samples": [
+    { "id": "1", "sampleCode": "CY-2026-0001", "patientId": "P-A031", "cellType": "循環腫瘤細胞 CTC", "cellCount": 142, "purity": 91.5, "status": "completed", "collectedAt": "2026-05-02" },
+    { "id": "2", "sampleCode": "CY-2026-0002", "patientId": "P-A044", "cellType": "循環腫瘤細胞 CTC", "cellCount": 87, "purity": 78.2, "status": "completed", "collectedAt": "2026-05-03" },
+    { "id": "3", "sampleCode": "CY-2026-0003", "patientId": "P-B012", "cellType": "胎兒有核紅血球 fNRBC", "cellCount": 23, "purity": 64.0, "status": "analyzing", "collectedAt": "2026-05-05" },
+    { "id": "4", "sampleCode": "CY-2026-0004", "patientId": "P-B019", "cellType": "間質幹細胞 MSC", "cellCount": 310, "purity": 95.8, "status": "completed", "collectedAt": "2026-05-06" },
+    { "id": "5", "sampleCode": "CY-2026-0005", "patientId": "P-C002", "cellType": "循環腫瘤細胞 CTC", "cellCount": 5, "purity": 33.1, "status": "failed", "collectedAt": "2026-05-08" },
+    { "id": "6", "sampleCode": "CY-2026-0006", "patientId": "P-C027", "cellType": "胎兒有核紅血球 fNRBC", "cellCount": 41, "purity": 70.4, "status": "pending", "collectedAt": "2026-05-10" },
+    { "id": "7", "sampleCode": "CY-2026-0007", "patientId": "P-D008", "cellType": "間質幹細胞 MSC", "cellCount": 268, "purity": 88.9, "status": "analyzing", "collectedAt": "2026-05-11" },
+    { "id": "8", "sampleCode": "CY-2026-0008", "patientId": "P-D015", "cellType": "循環腫瘤細胞 CTC", "cellCount": 119, "purity": 84.6, "status": "completed", "collectedAt": "2026-05-12" },
+    { "id": "9", "sampleCode": "CY-2026-0009", "patientId": "P-E003", "cellType": "胎兒有核紅血球 fNRBC", "cellCount": 18, "purity": 59.3, "status": "pending", "collectedAt": "2026-05-14" },
+    { "id": "10", "sampleCode": "CY-2026-0010", "patientId": "P-E021", "cellType": "間質幹細胞 MSC", "cellCount": 402, "purity": 97.2, "status": "completed", "collectedAt": "2026-05-15" },
+    { "id": "11", "sampleCode": "CY-2026-0011", "patientId": "P-F006", "cellType": "循環腫瘤細胞 CTC", "cellCount": 64, "purity": 72.8, "status": "analyzing", "collectedAt": "2026-05-17" },
+    { "id": "12", "sampleCode": "CY-2026-0012", "patientId": "P-F018", "cellType": "胎兒有核紅血球 fNRBC", "cellCount": 31, "purity": 66.5, "status": "failed", "collectedAt": "2026-05-18" }
+  ]
+}

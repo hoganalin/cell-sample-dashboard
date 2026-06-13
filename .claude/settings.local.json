@@ -6,7 +6,13 @@
       "Bash(git init *)",
       "Bash(printf \"node_modules/\\\\ndist/\\\\n*.local\\\\n.DS_Store\\\\n\")",
       "Bash(git add *)",
-      "Bash(git -c user.name=Rogan -c user.email=hoganalin@gmail.com commit -q -m 'docs: 細胞樣本分析儀表板設計文件 *)"
+      "Bash(git -c user.name=Rogan -c user.email=hoganalin@gmail.com commit -q -m 'docs: 細胞樣本分析儀表板設計文件 *)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(npx json-server *)",
+      "Bash(curl -s http://localhost:3001/samples)",
+      "Bash(curl -s http://localhost:3001/samples/3)",
+      "Bash(kill %1)"
     ]
   }
 }
