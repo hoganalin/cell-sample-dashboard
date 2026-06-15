@@ -54,3 +54,29 @@ export async function createSample(payload: NewSample): Promise<Sample> {
 export async function deleteSample(id: string): Promise<void> {
   await http.delete(`/samples/${id}`);
 }
+
+// ┌─────────────────────────────────────────────────────────────┐
+// │ 里程碑 5 你的任務：讀單筆、更新                                │
+// └─────────────────────────────────────────────────────────────┘
+
+// TODO E：getSample —— 讀一筆樣本（GET /samples/:id）
+//   跟 getSamples 幾乎一樣，差別：
+//     - 網址多了 /${id}
+//     - 泛型是單一筆 <Sample>（不是陣列 <Sample[]>）
+//   步驟：const res = await http.get<Sample>(`/samples/${id}`); return res.data
+export async function getSample(id: string): Promise<Sample> {
+  // 你寫這裡：
+  const res = await http.get<Sample>(`/samples/${id}`);
+  return res.data;
+}
+
+// TODO F：updateSample —— 更新一筆（PUT /samples/:id）
+//   跟 createSample 很像，差別：用 http.put、網址帶 id
+//   提示：const res = await http.put<Sample>(`/samples/${id}`, payload); return res.data
+export async function updateSample(
+  id: string,
+  payload: NewSample,
+): Promise<Sample> {
+  const res = await http.put<Sample>(`/samples/${id}`, payload);
+  return res.data;
+}
