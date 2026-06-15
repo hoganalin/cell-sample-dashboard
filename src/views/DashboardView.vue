@@ -4,7 +4,6 @@ import { getSamples } from "@/api/samples";
 import { STATUS_META, type Sample, type SampleStatus } from "@/types/sample";
 import StatCard from "@/components/StatCard.vue";
 
-// 資料載入（這套你已經很熟了，我直接給你，這關專心練 computed）
 const samples = ref<Sample[]>([]);
 const loading = ref(false);
 
@@ -20,7 +19,6 @@ async function loadSamples() {
 }
 onMounted(loadSamples);
 
-// 圖表要用到的固定清單（給 TODO 4 迭代用）
 const CELL_TYPES = [
   "循環腫瘤細胞 CTC",
   "胎兒有核紅血球 fNRBC",
@@ -33,47 +31,21 @@ const STATUSES: SampleStatus[] = [
   "failed",
 ];
 
-// ┌─────────────────────────────────────────────────────────────┐
-// │ 里程碑 6 你的任務：4 個 computed 聚合                          │
-// └─────────────────────────────────────────────────────────────┘
-
-// TODO 1：total —— 樣本總數
-//   提示：computed(() => samples.value.length)
 const total = computed(() => samples.value.length);
-// TODO 2：statusCounts —— 各狀態各有幾筆，回傳一個物件
-//   目標格式：{ pending: 數, analyzing: 數, completed: 數, failed: 數 }
-//   提示（用 filter 算每種狀態的數量）：
-//     return {
-//       pending:   samples.value.filter((s) => s.status === "pending").length,
-//       analyzing: samples.value.filter((s) => s.status === "analyzing").length,
-//       completed: ...,
-//       failed:    ...,
-//     }
+
 const statusCounts = computed<Record<SampleStatus, number>>(() => ({
   pending: samples.value.filter((s) => s.status === "pending").length,
   analyzing: samples.value.filter((s) => s.status === "analyzing").length,
   completed: samples.value.filter((s) => s.status === "completed").length,
   failed: samples.value.filter((s) => s.status === "failed").length,
-})); // ← 改成真正的計算
+}));
 
-// TODO 3：avgPurity —— 平均純度（取到小數 1 位的字串，例如 "78.3"）
-//   提示：
-//     if (samples.value.length === 0) return "0.0"   // 防止除以 0
-//     const sum = samples.value.reduce((acc, s) => acc + s.purity, 0)
-//     return (sum / samples.value.length).toFixed(1)
 const avgPurity = computed(() => {
   if (samples.value.length === 0) return "0.0";
   const sum = samples.value.reduce((acc, sum) => acc + sum.purity, 0);
   return (sum / samples.value.length).toFixed(1);
 });
 
-// TODO 4：cellTypeStats —— 各細胞類型幾筆，給長條圖用
-//   目標格式：陣列 [{ type: "循環腫瘤細胞 CTC", count: 5 }, ...]
-//   提示（用 CELL_TYPES.map，對每個 type 算數量）：
-//     return CELL_TYPES.map((type) => ({
-//       type,
-//       count: samples.value.filter((s) => s.cellType === type).length,
-//     }))
 const cellTypeStats = computed<{ type: string; count: number }[]>(() =>
   CELL_TYPES.map((type) => ({
     type,
@@ -81,8 +53,6 @@ const cellTypeStats = computed<{ type: string; count: number }[]>(() =>
   })),
 );
 
-// 下面這些是我寫好的小工具，給 template 用，你不用動：
-// 算長條圖某一段的寬度百分比（佔總數的比例）
 function barWidth(count: number) {
   if (total.value === 0) return "0%";
   return `${(count / total.value) * 100}%`;
@@ -96,7 +66,6 @@ function statusLabel(s: SampleStatus) {
   <section v-loading="loading">
     <h2>儀表板</h2>
 
-    <!-- 統計卡片列 -->
     <div class="cards">
       <StatCard label="樣本總數" :value="total" color="#1f6feb" />
       <StatCard
@@ -113,7 +82,6 @@ function statusLabel(s: SampleStatus) {
     </div>
 
     <div class="panels">
-      <!-- 各狀態占比（堆疊長條） -->
       <div class="panel">
         <h3>狀態分布</h3>
         <div class="stack">
@@ -135,7 +103,6 @@ function statusLabel(s: SampleStatus) {
         </ul>
       </div>
 
-      <!-- 各細胞類型數量（水平長條圖） -->
       <div class="panel">
         <h3>細胞類型分布</h3>
         <div v-if="cellTypeStats.length === 0" class="empty">尚無資料</div>
@@ -181,7 +148,6 @@ h2 {
   font-size: 15px;
 }
 
-/* 狀態堆疊長條 */
 .stack {
   display: flex;
   height: 28px;
@@ -236,7 +202,6 @@ h2 {
   display: inline-block;
 }
 
-/* 細胞類型水平長條 */
 .row {
   display: flex;
   align-items: center;

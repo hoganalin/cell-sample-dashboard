@@ -3,33 +3,20 @@ import { ref, computed } from "vue";
 import { ElMessage } from "element-plus";
 import type { NewSample } from "@/types/sample";
 
-// ── props / emits：這是父子元件溝通的兩條管道 ─────────────────
-// props（父 → 子）：父層用 v-model 傳「對話框開不開」進來
-// emits（子 → 父）：子層用 emit 把「使用者填好的資料」往上送
-
 const props = defineProps<{
-  modelValue: boolean; // 對話框是否顯示（搭配父層 v-model）
+  modelValue: boolean;
 }>();
 
-// 這個 defineEmits 我先幫你宣告好，等等你會在 handleConfirm 裡「呼叫」emit。
-// 兩個事件：
-//   update:modelValue → 通知父層改變開關狀態（關閉對話框用）
-//   submit            → 把使用者填好的新樣本資料送回父層
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];
   submit: [payload: NewSample];
 }>();
 
-// el-dialog 的 v-model 需要可讀可寫，這裡用 computed 的 get/set 做一個代理：
-// 讀 → 回傳父層傳進來的 props.modelValue
-// 寫 → emit 出去讓父層更新（子元件不能直接改 props，這是 Vue 的單向資料流規則）
 const visible = computed({
   get: () => props.modelValue,
   set: (v) => emit("update:modelValue", v),
 });
 
-// 表單資料：統一用 ref（團隊慣例，避免 reactive 解構/重賦值掉反應性的雷）。
-// 用一個 ref 包整包表單物件，script 裡存取要加 .value，template 會自動拆封。
 const form = ref<NewSample>({
   sampleCode: "",
   patientId: "",
@@ -50,23 +37,7 @@ function resetForm() {
   form.value.collectedAt = "";
 }
 
-// ┌─────────────────────────────────────────────────────────────┐
-// │ 里程碑 4 你的任務：完成 handleConfirm                          │
-// └─────────────────────────────────────────────────────────────┘
-//
-// 這是「子元件把資料送回父元件」的關鍵。對照 React：
-//   React：父層把 onSubmit 當 prop 傳下來，子層呼叫 props.onSubmit(data)
-//   Vue：  子層直接 emit('submit', data)，父層用 @submit="..." 接
-//
-// 請完成下面步驟：
-//   1. 簡單驗證：若 form.sampleCode 或 form.patientId 是空字串
-//      → ElMessage.warning('請填寫樣本編號與病患代號') 然後 return
-//   2. 把資料送回父層：emit('submit', { ...form })
-//      （用 { ...form } 複製一份，避免父層拿到的是同一個 reactive 物件）
-//   3. 關閉對話框：visible.value = false
-//   4. resetForm()  ← 清空表單，下次打開是乾淨的
 function handleConfirm() {
-  // 你寫這裡：
   if (form.value.sampleCode === "" || form.value.patientId === "") {
     ElMessage.warning("請填寫樣本編號與病患代號");
     return;
@@ -76,7 +47,6 @@ function handleConfirm() {
   resetForm();
 }
 
-// 取消：關閉並清空（這個我幫你寫好了，給你當 emit 用法的參考）
 function handleCancel() {
   visible.value = false;
   resetForm();

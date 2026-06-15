@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// 登入後的共用版面：頂部導覽列 + 內層頁面出口。
-// 導覽列的「登出」與使用者名稱會在里程碑 2 接上 auth store。
 import { RouterLink, RouterView } from 'vue-router'
 </script>
 
@@ -18,10 +16,6 @@ import { RouterLink, RouterView } from 'vue-router'
     </header>
 
     <main class="content">
-      <!-- keep-alive 只快取「樣本列表」(SamplesView)：返回時保留篩選條件與捲動位置。
-           刻意「不」快取詳情頁——詳情頁每次都該抓最新資料，且避免快取的 watcher 在背景
-           以 undefined 的 id 亂打 API（keep-alive + watch 的經典雷）。
-           :include 用元件名稱比對，名稱由各 view 的 defineOptions({ name }) 指定。 -->
       <RouterView v-slot="{ Component }">
         <keep-alive :include="['SamplesView']">
           <component :is="Component" />

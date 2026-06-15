@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// 純展示元件：父層透過 props 把「標題、數值、強調色」傳進來。
-// 對照 React：就是一個吃 props 的 presentational component。
 defineProps<{
   label: string
   value: string | number

@@ -7,11 +7,8 @@ import type { NewSample } from "@/types/sample";
 
 const router = useRouter();
 
-// useRoute()：拿到「目前路由」的資訊，裡面有網址參數 params。
-// 對照 React Router 的 useParams()。
 const route = useRoute();
 
-// 表單資料（統一用 ref，跟新增對話框一致）
 const form = ref<NewSample>({
   sampleCode: "",
   patientId: "",
@@ -24,22 +21,7 @@ const form = ref<NewSample>({
 const loading = ref(false);
 const saving = ref(false);
 
-// ┌─────────────────────────────────────────────────────────────┐
-// │ 里程碑 5 你的任務（3 段）                                      │
-// └─────────────────────────────────────────────────────────────┘
-
-// TODO 1：loadSample —— 依目前網址的 id 抓那一筆，填進 form
-//   取得 id：const id = String(route.params.id)
-//     （route.params.id 型別是 string | string[]，用 String() 轉成乾淨的字串）
-//   步驟：
-//     1. loading.value = true
-//     2. try：const data = await getSample(id)；再把欄位填進 form.value
-//        最簡單：form.value = data   （data 是 Sample，比 NewSample 多一個 id，
-//        多帶 id 不影響，TS 若抱怨可寫 form.value = { ...data }）
-//     3. catch：console.error + ElMessage.error('讀取失敗')
-//     4. finally：loading.value = false
 async function loadSample() {
-  // 你寫這裡：
   const id = String(route.params.id);
   loading.value = true;
   try {
@@ -53,27 +35,10 @@ async function loadSample() {
   }
 }
 
-// TODO 2：進頁時載入 + 監看 id 變化重新載入
-//   a. onMounted(loadSample)   ← 第一次進頁載入
-//   b. watch(() => route.params.id, loadSample)
-//      watch 對照 React：useEffect(() => { loadSample() }, [id])
-//      意思是「當 route.params.id 改變時，自動再跑一次 loadSample」。
-//      （為什麼需要？例如從 /samples/3 直接點到 /samples/5 時，
-//        元件不會重建，只有 id 變，要靠 watch 才會重新抓資料。）
-//
-// 你寫這裡（兩行）：
 onMounted(loadSample);
-watch(() => route.params.id, loadSample); //當route.params.id改變時，自動再跑一次loadSample
+watch(() => route.params.id, loadSample);
 
-// TODO 3：handleSave —— 按儲存時，把 form 用 PUT 更新回後端
-//   const id = String(route.params.id)
-//   步驟：
-//     1. saving.value = true
-//     2. try：await updateSample(id, { ...form.value })；ElMessage.success('已儲存')
-//     3. catch：console.error + ElMessage.error('儲存失敗')
-//     4. finally：saving.value = false
 async function handleSave() {
-  // 你寫這裡：
   const id = String(route.params.id);
   saving.value = true;
   try {
@@ -87,7 +52,6 @@ async function handleSave() {
   }
 }
 
-// 返回列表（這個我幫你寫好）
 function goBack() {
   router.push({ name: "samples" });
 }

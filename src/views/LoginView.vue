@@ -5,37 +5,12 @@ import { useAuthStore } from "../stores/auth";
 
 const router = useRouter();
 
-// ┌─────────────────────────────────────────────────────────────┐
-// │ 課 2A：你的任務（對照你熟悉的 React）                          │
-// └─────────────────────────────────────────────────────────────┘
-//
-// React 你會這樣寫：
-//   const [username, setUsername] = useState('')
-//   const [password, setPassword] = useState('')
-//   const [error, setError]       = useState('')
-//   const [loading, setLoading]   = useState(false)
-//
-// Vue 3 的對照寫法是用 ref()。ref 包住一個值，之後用 .value 讀寫。
-// 在 <template> 裡用不用加 .value（Vue 會自動拆封），只有在 <script> 裡要加 .value。
-//
-// TODO 1：用 ref 建立四個反應式變數（型別用 <string> / <boolean>）
-//   const username = ref('')        ← 對照 useState('')
-//   const password = ref('')
-//   const error = ref('')
-//   const loading = ref(false)
 const username = ref("");
 const password = ref("");
 const error = ref("");
 const loading = ref(false);
 const auth = useAuthStore();
-// TODO 2：寫 handleLogin（表單送出時呼叫）
-//   規則：
-//   1. 先把 error 清空（error.value = ''）
-//   2. 如果 username 或 password 是空字串 → 設定 error.value = '請輸入帳號與密碼' 然後 return
-//   3. 否則：loading.value = true，假裝呼叫 API（這堂課先不接後端），
-//      然後 router.push('/') 導到儀表板
-//   提示：讀值要寫 username.value，不是 username
-//
+
 function handleLogin() {
   error.value = "";
   if (username.value === "" || password.value === "") {
@@ -57,7 +32,6 @@ function handleLogin() {
 
       <label class="field">
         <span>帳號</span>
-        <!-- v-model 把 input 的值和 username 雙向綁定（= React 的 value + onChange 二合一） -->
         <input
           v-model="username"
           type="text"
@@ -76,10 +50,8 @@ function handleLogin() {
         />
       </label>
 
-      <!-- v-if：條件渲染（= React 的 {error && <p>...</p>}），error 有值才顯示 -->
       <p v-if="error" class="error">{{ error }}</p>
 
-      <!-- :disabled 是屬性綁定（= React 的 disabled={loading}） -->
       <button type="submit" class="submit" :disabled="loading">
         {{ loading ? "登入中…" : "登入" }}
       </button>
