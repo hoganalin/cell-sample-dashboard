@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { useAuthStore } from "../stores/auth";
 
 const router = useRouter();
 
@@ -26,7 +27,7 @@ const username = ref("");
 const password = ref("");
 const error = ref("");
 const loading = ref(false);
-
+const auth = useAuthStore();
 // TODO 2：寫 handleLogin（表單送出時呼叫）
 //   規則：
 //   1. 先把 error 清空（error.value = ''）
@@ -40,10 +41,10 @@ function handleLogin() {
   if (username.value === "" || password.value === "") {
     error.value = "請輸入帳號與密碼";
     return;
-  } else {
-    loading.value = true;
-    router.push("/");
   }
+  loading.value = true;
+  auth.login(username.value);
+  router.push("/");
 }
 </script>
 
