@@ -9,6 +9,7 @@ import {
   type SampleStatus,
   type NewSample,
 } from "@/types/sample";
+import { filterSamples } from "@/utils/sampleFilters";
 import SampleFormDialog from "@/components/SampleFormDialog.vue";
 
 const router = useRouter();
@@ -62,17 +63,11 @@ onMounted(loadSamples); // 掛載時載入一次（把函式直接當 callback �
 //       return matchKeyword && matchStatus
 //     })
 //   })
-const filteredSamples = computed<Sample[]>(() => {
-  const kw = keyword.value.toLowerCase();
-  return samples.value.filter((s) => {
-    const matchKeyword =
-      s.sampleCode.toLowerCase().includes(kw) ||
-      s.patientId.toLowerCase().includes(kw);
-    const matchStatus =
-      statusFilter.value === "" || s.status === statusFilter.value;
-    return matchKeyword && matchStatus;
-  });
-});
+// 篩選邏輯抽到 utils/sampleFilters.ts，這裡只負責把反應式資料餵進去。
+// 好處：篩選邏輯可以獨立寫單元測試，元件也更精簡。
+const filteredSamples = computed<Sample[]>(() =>
+  filterSamples(samples.value, keyword.value, statusFilter.value),
+);
 
 // 點某一列 → 進入詳情頁（里程碑 5 會把詳情頁做完，這裡先接好導航）
 function goDetail(row: Sample) {
