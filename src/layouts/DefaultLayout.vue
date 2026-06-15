@@ -18,7 +18,15 @@ import { RouterLink, RouterView } from 'vue-router'
     </header>
 
     <main class="content">
-      <RouterView />
+      <!-- keep-alive 只快取「樣本列表」(SamplesView)：返回時保留篩選條件與捲動位置。
+           刻意「不」快取詳情頁——詳情頁每次都該抓最新資料，且避免快取的 watcher 在背景
+           以 undefined 的 id 亂打 API（keep-alive + watch 的經典雷）。
+           :include 用元件名稱比對，名稱由各 view 的 defineOptions({ name }) 指定。 -->
+      <RouterView v-slot="{ Component }">
+        <keep-alive :include="['SamplesView']">
+          <component :is="Component" />
+        </keep-alive>
+      </RouterView>
     </main>
   </div>
 </template>

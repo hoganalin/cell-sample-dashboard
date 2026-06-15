@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+
+// 指定元件名稱，讓 DefaultLayout 的 <keep-alive :include="['SamplesView']"> 能比對到它。
+defineOptions({ name: "SamplesView" });
+
 import { ElMessage, ElMessageBox } from "element-plus";
 import { getSamples, createSample, deleteSample } from "@/api/samples";
 import {
