@@ -40,7 +40,7 @@ const router = createRouter({
 // router.beforeEach((to, from) => { ... })
 import { useAuthStore } from "@/stores/auth";
 
-router.beforeEach((to, from) => {
+router.beforeEach((to) => {
   const auth = useAuthStore();
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
     return { name: "login" };
