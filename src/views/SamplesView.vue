@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { getSamples } from "@/api/samples";
-import { STATUS_META, type Sample, type SampleStatus } from "@/types/sample";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { getSamples, createSample, deleteSample } from "@/api/samples";
+import {
+  STATUS_META,
+  type Sample,
+  type SampleStatus,
+  type NewSample,
+} from "@/types/sample";
+import SampleFormDialog from "@/components/SampleFormDialog.vue";
 
 const router = useRouter();
 
@@ -25,7 +32,9 @@ const statusFilter = ref<SampleStatus | "">(""); // 狀態篩選（空字串=全
 //     3. 不論成功失敗，最後 loading.value = false（用 try/finally 最漂亮）
 //   提示：onMounted 的 callback 可以是 async：onMounted(async () => { ... })
 //
-onMounted(async () => {
+// 抽成獨立函式，這樣「新增 / 刪除」之後可以再呼叫一次來重新載入列表。
+// （你原本寫在 onMounted 裡的邏輯，我只是搬出來命名，方便重用）
+async function loadSamples() {
   loading.value = true;
   try {
     samples.value = await getSamples();
@@ -34,7 +43,9 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(loadSamples); // 掛載時載入一次（把函式直接當 callback 傳進去）
 
 // TODO 2：用 computed 做篩選後的清單
 //   對照 React：const filtered = useMemo(() => {...}, [samples, keyword, statusFilter])
@@ -73,6 +84,68 @@ function goDetail(row: Sample) {
 function statusMeta(status: SampleStatus) {
   return STATUS_META[status];
 }
+
+// ── 新增對話框的開關狀態 ──────────────────────────────────────
+const dialogVisible = ref(false);
+
+function openCreate() {
+  dialogVisible.value = true;
+}
+
+// ┌─────────────────────────────────────────────────────────────┐
+// │ 里程碑 4 你的任務（兩個 handler）                              │
+// └─────────────────────────────────────────────────────────────┘
+
+// TODO C：handleSubmit —— 對話框 emit('submit') 時觸發，參數是使用者填的資料
+//   步驟：
+//     1. await createSample(payload)          ← 呼叫你寫的 POST API
+//     2. ElMessage.success('新增成功')
+//     3. await loadSamples()                  ← 重新載入列表，看到新資料
+//   （失敗的話包 try/catch，catch 裡 ElMessage.error('新增失敗')）
+async function handleSubmit(payload: NewSample) {
+  // 你寫這裡：
+  try {
+    await createSample(payload);
+    ElMessage.success("新增成功");
+    await loadSamples();
+  } catch (error) {
+    console.error(error);
+    ElMessage.error("新增失敗");
+  }
+}
+
+// TODO D：handleDelete —— 點某列的「刪除」按鈕時觸發
+//   步驟：
+//     1. 先跳確認框（這行我幫你起頭，因為 ElMessageBox 語法較特別）：
+//        await ElMessageBox.confirm(`確定刪除樣本 ${row.sampleCode}？`, '刪除確認', {
+//          type: 'warning', confirmButtonText: '刪除', cancelButtonText: '取消',
+//        })
+//        ↑ 使用者按「取消」時這行會 throw，所以要用 try/catch 包起來；
+//          catch 到代表使用者取消，直接 return，不要當成錯誤。
+//     2. 確認後：await deleteSample(row.id)
+//     3. ElMessage.success('已刪除')
+//     4. await loadSamples()
+async function handleDelete(row: Sample) {
+  // 你寫這裡：
+  try {
+    await ElMessageBox.confirm(`確定刪除樣本 ${row.sampleCode}？`, "刪除確認", {
+      type: "warning",
+      confirmButtonText: "刪除",
+      cancelButtonText: "取消",
+    });
+  } catch {
+    return;
+  }
+  //當使用者按下刪除後執行以下
+  try {
+    await deleteSample(row.id);
+    ElMessage.success("已刪除");
+    await loadSamples();
+  } catch (error) {
+    console.error(error);
+    ElMessage.error("刪除失敗");
+  }
+}
 </script>
 
 <template>
@@ -101,6 +174,10 @@ function statusMeta(status: SampleStatus) {
         <el-option label="已完成" value="completed" />
         <el-option label="失敗" value="failed" />
       </el-select>
+      <!-- 把按鈕推到最右邊 -->
+      <el-button type="primary" class="add-btn" @click="openCreate"
+        >＋ 新增樣本</el-button
+      >
     </div>
 
     <!-- Element Plus 表格：:data 綁定篩選後的清單，v-loading 綁定載入狀態 -->
@@ -132,7 +209,23 @@ function statusMeta(status: SampleStatus) {
         </template>
       </el-table-column>
       <el-table-column prop="collectedAt" label="採集日期" width="130" />
+      <el-table-column label="操作" width="90" align="center">
+        <template #default="{ row }">
+          <!-- @click.stop：阻止事件冒泡到整列的 @row-click，否則點刪除也會跳詳情頁 -->
+          <el-button
+            type="danger"
+            size="small"
+            link
+            @click.stop="handleDelete(row)"
+          >
+            刪除
+          </el-button>
+        </template>
+      </el-table-column>
     </el-table>
+
+    <!-- 新增對話框：v-model 綁開關，@submit 接子元件 emit 上來的資料 -->
+    <SampleFormDialog v-model="dialogVisible" @submit="handleSubmit" />
   </section>
 </template>
 
@@ -157,6 +250,10 @@ function statusMeta(status: SampleStatus) {
   display: flex;
   gap: 12px;
   margin-bottom: 16px;
+}
+
+.add-btn {
+  margin-left: auto; /* 把新增按鈕推到工具列最右側 */
 }
 
 .table {
